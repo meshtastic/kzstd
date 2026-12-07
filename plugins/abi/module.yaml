@@ -1,0 +1,8 @@
+product: jvm/amper-plugin
+
+pluginInfo:
+  id: abi
+
+dependencies:
+  - $libs.abi.tools.api
+  - $libs.abi.tools

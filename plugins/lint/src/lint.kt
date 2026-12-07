@@ -19,8 +19,8 @@ import kotlin.io.path.relativeTo
 import kotlin.io.path.walk
 import kotlin.io.path.writeText
 
-// ktlint over every Kotlin source file, reading the repo's .editorconfig, and a check that each file opens with the license
-// header.
+// ktlint over every Kotlin source file, reading the repo's .editorconfig, a check that each file opens with the license
+// header, and a check that test names compile on Kotlin/Native.
 @TaskAction(executionAvoidance = ExecutionAvoidance.Disabled)
 fun lint(
     @Input settings: Settings,
@@ -41,7 +41,8 @@ fun lint(
         return
     }
 
-    val headerProblems = settings.licenseHeader?.let { checkHeaders(it, files, moduleDir, format) }.orEmpty()
+    val headerProblems = settings.licenseHeader?.let { checkHeaders(it, files, moduleDir, format) }.orEmpty() +
+        checkTestNames(files, moduleDir)
 
     val command = buildList {
         add(ProcessHandle.current().info().command().orElse("java"))
@@ -84,3 +85,17 @@ private fun checkHeaders(headerFile: Path, files: List<Path>, moduleDir: Path, f
         }
     }
 }
+
+private val nativeUnsafeTestName = Regex("fun `([^`]*[,()][^`]*)`")
+
+// Kotlin/Native rejects commas and parentheses in backticked names, and only a native test compile shows it.
+private fun checkTestNames(files: List<Path>, moduleDir: Path): List<String> = files
+    .filter { it.relativeTo(moduleDir).first().name.startsWith("test") }
+    .flatMap { file ->
+        file.readText().lineSequence().withIndex().mapNotNull { (index, line) ->
+            nativeUnsafeTestName.find(line)?.let {
+                "${file.relativeTo(moduleDir)}:${index + 1}: test name `${it.groupValues[1]}` has a comma or parenthesis, " +
+                    "which Kotlin/Native rejects"
+            }
+        }.toList()
+    }

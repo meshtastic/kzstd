@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Kotlin Toolchain setup
-        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-setup@db07390ab94a65c78e12e9cc88d0ce3828f39e39 # until meshtastic/.github merges it
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-setup@1c2467e9192c3596d0abb8519296216ba8f36fac # until meshtastic/.github merges it
         with:
           konan: false # JVM only
 

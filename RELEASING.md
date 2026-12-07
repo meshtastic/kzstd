@@ -17,7 +17,7 @@ a channel: consumers take the artifacts from Central.
    `X.Y.Z`, and run `scripts/changelog.sh cut X.Y.Z`. That moves `## [Unreleased]` under a dated
    `## [X.Y.Z]` heading and updates the compare links, touching nothing else. It refuses
    an empty Unreleased.
-3. If the public API changed, `./kotlin run -m abitool -- dump "$PWD/build" api kzstd` and commit `api/`.
+3. If the public API changed, `./kotlin do updateAbi -m kzstd` and commit `api/`.
 4. Commit `chore(release): X.Y.Z` (signed off), open the PR and merge it.
 5. `gh workflow run release.yml --repo meshtastic/kzstd -f version=X.Y.Z`. Add
    `-f dry_run=true` to run every gate without tagging or publishing; a dry run may

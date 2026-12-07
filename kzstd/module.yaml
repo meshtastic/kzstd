@@ -7,6 +7,8 @@ test-dependencies@jvm:
   - $libs.zstd.jni
 
 plugins:
+  abi:
+    enabled: true
   detekt:
     enabled: true
     configFile: detekt/detekt.yml

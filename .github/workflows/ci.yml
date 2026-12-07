@@ -26,29 +26,26 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Kotlin Toolchain setup
-        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-setup@db07390ab94a65c78e12e9cc88d0ce3828f39e39 # until meshtastic/.github merges it
-
-      # Kotlin/Native rejects commas and parentheses in test names, and only the iOS test compile shows it.
-      - name: Test names are valid on Kotlin/Native
-        run: |
-          # shellcheck disable=SC2016 # the backticks are literal: they delimit Kotlin test names
-          if grep -rn 'fun `[^`]*[,()][^`]*`' kzstd/test*/; then
-            echo "::error::Test names in kzstd/test* must not contain commas or parentheses"
-            exit 1
-          fi
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-setup@1c2467e9192c3596d0abb8519296216ba8f36fac # until meshtastic/.github merges it
 
       - name: Build every module
         run: ./kotlin build
 
+      # lint also refuses test names Kotlin/Native rejects (commas, parentheses).
       - name: Lint (detekt, ktlint and license headers)
         run: ./kotlin check lint detekt -m kzstd
 
       # Kover instruments JVM bytecode only, and --jvm-args reaches only the JVM tests.
-      - name: Tests (JVM with Kover, Wasm, linuxX64)
+      - name: Kover agent
         run: |
           # shellcheck disable=SC1010 # `do` is the Toolchain's command for plugin commands
           ./kotlin do koverAgent -m kzstd
-          ./kotlin test -m kzstd -p jvm -p wasmJs -p linuxX64 --jvm-args="$(cat build/kover/kzstd.jvm-args)"
+
+      - name: Tests (JVM with Kover, Wasm, linuxX64)
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-test@1c2467e9192c3596d0abb8519296216ba8f36fac # until meshtastic/.github merges it
+        with:
+          title: "Linux: JVM, Wasm, linuxX64"
+          args: -m kzstd -p jvm -p wasmJs -p linuxX64 --jvm-args="$(cat build/kover/kzstd.jvm-args)"
 
       - name: Coverage report (Kover XML)
         run: |
@@ -72,13 +69,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Kotlin Toolchain setup
-        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-setup@db07390ab94a65c78e12e9cc88d0ce3828f39e39 # until meshtastic/.github merges it
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-setup@1c2467e9192c3596d0abb8519296216ba8f36fac # until meshtastic/.github merges it
 
       - name: Build every module
         run: ./kotlin build
 
       - name: Tests (macOS, iOS simulator)
-        run: ./kotlin test -m kzstd -p macosArm64 -p iosSimulatorArm64
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-test@1c2467e9192c3596d0abb8519296216ba8f36fac # until meshtastic/.github merges it
+        with:
+          title: "macOS: macosArm64, iosSimulatorArm64"
+          args: -m kzstd -p macosArm64 -p iosSimulatorArm64
 
       - name: API check
-        run: ./kotlin run -m abitool -- check "$PWD/build" api kzstd
+        run: ./kotlin check abi -m kzstd

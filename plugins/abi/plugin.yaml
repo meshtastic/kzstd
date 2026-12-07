@@ -1,0 +1,29 @@
+# API dumps in api/: <module>.api for the JVM jar and <module>.klib.api merged over every klib target, read from
+# what `./kotlin build` left in build/tasks. Apple klibs exist only after a macOS build.
+tasks:
+  dump:
+    action: !org.meshtastic.toolchain.abi.dumpAbi
+      buildTasksDir: ${project.rootDir}/build/tasks
+      moduleName: ${module.name}
+      baselineDir: ${module.rootDir}/../api
+      outDir: ${taskOutputDir}
+
+  check:
+    action: !org.meshtastic.toolchain.abi.checkAbi
+      builtDir: ${dump.action.outDir}
+      baselineDir: ${dump.action.baselineDir}
+      moduleName: ${module.name}
+
+  update:
+    action: !org.meshtastic.toolchain.abi.updateAbi
+      builtDir: ${dump.action.outDir}
+      baselineDir: ${dump.action.baselineDir}
+      moduleName: ${module.name}
+
+checks:
+  - name: abi
+    performedBy: check
+
+commands:
+  - name: updateAbi
+    performedBy: update

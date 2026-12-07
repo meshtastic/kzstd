@@ -105,7 +105,7 @@ runtime dependency).
 ```bash
 ./kotlin build          # compile every target
 ./kotlin test -m kzstd -p jvm   # JVM tests only (includes the libzstd interop oracle)
-./kotlin run -m abitool -- check "$PWD/build" api kzstd   # check the API baseline
+./kotlin check abi -m kzstd                              # check the API baseline
 ```
 
 The test dictionary (`kzstd/test`'s `TestVectors`) is a genuinely trained zstd
@@ -117,7 +117,7 @@ dictionary regenerated reproducibly by `scripts/train_test_dict.py` (requires th
 Contributions are welcome. See [CLAUDE.md](CLAUDE.md) for the architecture, build
 and test commands, and the design invariants, and [CHANGELOG.md](CHANGELOG.md) for
 release notes. Run `./kotlin build` before opening a PR, and refresh the
-binary-compatibility baseline with the `abitool dump` command in CONTRIBUTING.md after any
+binary-compatibility baseline with `./kotlin do updateAbi -m kzstd` after any
 public-API change.
 
 ## License
