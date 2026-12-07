@@ -126,7 +126,9 @@ jobs:
       - name: Cache the Kotlin Toolchain and dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/kotlin-cache
+          path: |
+            ~/kotlin-cache
+            ~/.konan
           key: kotlin-${{ runner.os }}-${{ hashFiles('kotlin', 'gradle/libs.versions.toml', 'kzstd/module.yaml', 'abitool/module.yaml', 'project.yaml') }}
           restore-keys: |
             kotlin-${{ runner.os }}-

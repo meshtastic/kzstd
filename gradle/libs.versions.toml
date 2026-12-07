@@ -3,6 +3,10 @@
 # cross-check that kzstd's pure-Kotlin frames are decodable by real libzstd (and
 # that kzstd decodes real libzstd frames): the both-directions interop gate.
 zstd-jni = "1.6.0-1"
+# abitool reads klibs with the compiler's own ABI tools, so this moves with settings.kotlin.version.
+abi-tools = "2.5.0"
 
 [libraries]
 zstd-jni = { module = "com.github.luben:zstd-jni", version.ref = "zstd-jni" }
+abi-tools = { module = "org.jetbrains.kotlin:abi-tools", version.ref = "abi-tools" }
+abi-tools-api = { module = "org.jetbrains.kotlin:abi-tools-api", version.ref = "abi-tools" }

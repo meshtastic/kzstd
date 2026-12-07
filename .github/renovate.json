@@ -1,5 +1,24 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Org-wide policy for published KMP libraries — automerge baseline, 3-day soak, kotlin-toolchain and first-party holds. See meshtastic/.github:kmp-library.json for the rules and their rationale. kzstd needs no local overrides: the Kotlin Toolchain wrapper is updated by the nightly toolchain-update workflow, because Renovate cannot recompute its checksum.",
-  "extends": ["local>meshtastic/.github:kmp-library"]
+  "description": "Org-wide policy for published KMP libraries — automerge baseline, 3-day soak, kotlin-toolchain and first-party holds. See meshtastic/.github:kmp-library.json for the rules and their rationale. Kotlin lives in each module.yaml (settings.kotlin.version), outside the catalog, so a regex manager reads it; it moves with the catalog's abi-tools in the kotlin-toolchain group. The Kotlin Toolchain wrapper is updated by the nightly toolchain-update workflow, because Renovate cannot recompute its checksum.",
+  "extends": ["local>meshtastic/.github:kmp-library"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Kotlin in settings.kotlin.version of every module.yaml.",
+      "managerFilePatterns": ["/(^|/)module\\.yaml$/"],
+      "matchStrings": ["kotlin:\\s*\\n\\s*version:\\s*(?<currentValue>\\S+)"],
+      "depNameTemplate": "org.jetbrains.kotlin:kotlin-stdlib",
+      "datasourceTemplate": "maven"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "HOLD: Kotlin in module.yaml joins the preset's kotlin-toolchain group, which only matches the Gradle manager, so the abi-tools catalog entry and every module move in one PR a human merges.",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["org.jetbrains.kotlin:kotlin-stdlib"],
+      "groupName": "kotlin-toolchain",
+      "automerge": false
+    }
+  ]
 }

@@ -8,11 +8,6 @@
 *.zip    binary
 *.zstd   binary
 
-# Gradle wrapper
-gradlew      text eol=lf
-gradlew.bat  text eol=crlf
-gradle/wrapper/gradle-wrapper.jar binary
-
 # Keep generated output from skewing GitHub language stats
 **/build/**                      linguist-generated
 
