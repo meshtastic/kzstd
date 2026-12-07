@@ -42,16 +42,16 @@ signed off. To fix retroactively: `git rebase --signoff HEAD~N && git push --for
 | API surface dump (after an intended change) | `./kotlin do updateAbi -m kzstd` |
 | Static analysis (detekt) | `./kotlin check detekt -m kzstd` |
 | Formatting, license headers and Native-safe test names (ktlint 1.8.0) | `./kotlin check lint -m kzstd` |
-| Fix formatting and stamp missing headers | `./kotlin do format -m kzstd` |
+| Fix formatting and stamp missing headers | `./kotlin do lintFormat -m kzstd` |
 | JVM coverage (Kover) | `./kotlin do koverAgent -m kzstd`, then `./kotlin test -m kzstd -p jvm --jvm-args="$(cat build/kover/kzstd.jvm-args)"`, then `./kotlin do koverReport -m kzstd` |
-| API docs (Dokka, to `build/dokka/html`) | `./kotlin do dokka -m kzstd` |
+| API docs (Dokka, to `build/dokka/kzstd`) | `./kotlin do dokka -m kzstd` |
 | Regenerate the trained test dictionary | `python3 scripts/train_test_dict.py` |
 
 The `kotlin` wrapper provisions the Toolchain and its own JDK, so there is no separate JDK to
 install. Run `./kotlin` from the repo root. `.github/workflows/toolchain-update.yml` runs
 `./kotlin update` nightly and opens a pull request when a new Toolchain is out; a person merges it.
 
-detekt runs through the local plugin in `plugins/detekt`, without type resolution. The `lint` plugin runs ktlint, which reads
+detekt runs through the vendored plugin in `plugins/detekt` over the main and test sources, without type resolution. The `lint` plugin runs ktlint, which reads
 `.editorconfig`, so that file remains the single source of Kotlin style, and checks that every file opens with
 `config/license-header.txt`. Pre-existing findings in the RFC
 8878 engine (lifted verbatim from TAKPacket-SDK) are recorded in `kzstd/detekt/baseline.xml`; the

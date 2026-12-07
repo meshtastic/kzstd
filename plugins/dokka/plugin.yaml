@@ -1,4 +1,4 @@
-# `./kotlin do dokka` writes HTML API docs for the module's common sources to build/dokka/html.
+# `./kotlin do dokka` writes HTML API docs for the module's common sources to build/dokka/<module>.
 # The CLI already carries dokka-core: adding it to the plugins fails with a NoSuchMethodError.
 tasks:
   html:
@@ -12,7 +12,7 @@ tasks:
         - org.jetbrains.dokka:analysis-kotlin-symbols:2.3.0
         - org.jetbrains.dokka:analysis-markdown:2.3.0
         - org.jetbrains.dokka:templating-plugin:2.3.0
-      outDirPath: ${project.rootDir}/build/dokka/html
+      outDirPath: ${project.rootDir}/build/dokka/${module.name}
       configDir: ${taskOutputDir}
 
 commands:

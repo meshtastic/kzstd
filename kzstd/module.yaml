@@ -9,6 +9,7 @@ test-dependencies@jvm:
 plugins:
   abi:
     enabled: true
+    apiDir: ../api
   detekt:
     enabled: true
     configFile: detekt/detekt.yml

@@ -31,7 +31,7 @@ fun lint(
 ) {
     val moduleDir = Path.of(moduleDirPath)
     val files = moduleDir.listDirectoryEntries()
-        .filter { it.isDirectory() && (it.name.startsWith("src") || it.name.startsWith("test")) }
+        .filter { it.isDirectory() && sourceSetOf(it.name) != null }
         .flatMap { dir -> dir.walk().filter { it.isRegularFile() && it.name.endsWith(".kt") }.toList() }
         .filter { it.name !in settings.excludes }
         .sorted()
@@ -51,9 +51,13 @@ fun lint(
         add("com.pinterest.ktlint.Main")
         add("--relative")
         if (format) add("--format")
-        files.forEach { add(it.relativeTo(moduleDir).toString()) }
+        // On stdin rather than argv, which Windows caps near 32k characters.
+        add("--patterns-from-stdin")
     }
     val process = ProcessBuilder(command).directory(moduleDir.toFile()).redirectErrorStream(true).start()
+    process.outputStream.bufferedWriter().use { stdin ->
+        files.forEach { stdin.write(it.relativeTo(moduleDir).toString().replace('\\', '/') + "\u0000") }
+    }
     // ktlint's embedded compiler warns about sun.misc.Unsafe on newer JREs; that says nothing about the code.
     val output = process.inputStream.bufferedReader().readLines()
         .filterNot { it.startsWith("WARNING: ") && ("Unsafe" in it || "terminally deprecated" in it) }
@@ -62,8 +66,10 @@ fun lint(
     report.writeText(output + headerProblems.joinToString("\n"))
     if (output.isNotBlank()) print(output)
     headerProblems.forEach(::println)
+    // A pattern that matches nothing is only a warning to ktlint, and would pass with nothing checked.
+    check("No files matched" !in output) { "ktlint matched none of the ${files.size} files it was given" }
     check(exit == 0 && headerProblems.isEmpty()) {
-        "lint found problems in ${moduleDir.name}" + if (format) "" else ": run `./kotlin do format` to fix what can be fixed"
+        "lint found problems in ${moduleDir.name}" + if (format) "" else ": run `./kotlin do lintFormat` to fix what can be fixed"
     }
 }
 
@@ -86,11 +92,26 @@ private fun checkHeaders(headerFile: Path, files: List<Path>, moduleDir: Path, f
     }
 }
 
+/** `src`, `src@jvm`, `test@ios`: the directory's kind and platform qualifier ("" for common), or null for neither. */
+private fun sourceSetOf(dirName: String): Pair<String, String>? = listOf("src", "test").firstNotNullOfOrNull { kind ->
+    when {
+        dirName == kind -> kind to ""
+        dirName.startsWith("$kind@") -> kind to dirName.removePrefix("$kind@")
+        else -> null
+    }
+}
+
+private val nonNativePlatforms = setOf("jvm", "android", "js", "wasm", "wasmJs", "wasmWasi", "web")
+
 private val nativeUnsafeTestName = Regex("fun `([^`]*[,()][^`]*)`")
 
-// Kotlin/Native rejects commas and parentheses in backticked names, and only a native test compile shows it.
+// Kotlin/Native rejects commas and parentheses in backticked names, and only a native test compile shows it. Common
+// tests and any qualifier that is not a known non-native platform may compile for native.
 private fun checkTestNames(files: List<Path>, moduleDir: Path): List<String> = files
-    .filter { it.relativeTo(moduleDir).first().name.startsWith("test") }
+    .filter { file ->
+        val (kind, platform) = sourceSetOf(file.relativeTo(moduleDir).first().name) ?: return@filter false
+        kind == "test" && platform !in nonNativePlatforms
+    }
     .flatMap { file ->
         file.readText().lineSequence().withIndex().mapNotNull { (index, line) ->
             nativeUnsafeTestName.find(line)?.let {

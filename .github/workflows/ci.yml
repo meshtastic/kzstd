@@ -31,6 +31,10 @@ jobs:
       - name: Build every module
         run: ./kotlin build
 
+      # plugins/ is vendored from meshtastic/toolchain-plugins: change a plugin there, then re-run the sync.
+      - name: Vendored plugins match the lock and upstream
+        run: scripts/sync-toolchain-plugins.sh --verify
+
       # lint also refuses test names Kotlin/Native rejects (commas, parentheses).
       - name: Lint (detekt, ktlint and license headers)
         run: ./kotlin check lint detekt -m kzstd

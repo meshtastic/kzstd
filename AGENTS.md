@@ -27,8 +27,10 @@ frames that interoperate with libzstd in both directions. It was extracted from
   index). All `internal`; not part of the public API.
 - `kzstd/test`, `kzstd/test@jvm`, `kzstd/test@native`, `kzstd/test@wasmWasi` — tests.
 - `kzstd/module.yaml` and `project.yaml` — the Kotlin Toolchain build; `./kotlin` is the wrapper.
-- `plugins/` — local Toolchain plugins: abi (API dumps and check), detekt, lint (ktlint, license headers and
-  Native-safe test names), kover (JVM coverage) and dokka (API docs).
+- `plugins/` — Toolchain plugins vendored from [meshtastic/toolchain-plugins](https://github.com/meshtastic/toolchain-plugins):
+  abi (API dumps and check), detekt, lint (ktlint, license headers and Native-safe test names), kover (JVM coverage)
+  and dokka (API docs). Change them there and re-run `scripts/sync-toolchain-plugins.sh <ref> abi detekt dokka kover lint`;
+  CI's `--verify` fails on a local edit.
 - `scripts/train_test_dict.py` — regenerates the committed trained test dictionary.
 
 The library is one module, `kzstd`; `plugins/*` are build tools, not
