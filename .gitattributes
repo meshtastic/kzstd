@@ -8,6 +8,9 @@
 *.zip    binary
 *.zstd   binary
 
+# cmd.exe needs CRLF to find a batch file's labels
+kotlin.bat   text eol=crlf
+
 # Keep generated output from skewing GitHub language stats
 **/build/**                      linguist-generated
 
