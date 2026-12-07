@@ -129,7 +129,7 @@ jobs:
           path: |
             ~/kotlin-cache
             ~/.konan
-          key: kotlin-${{ runner.os }}-${{ hashFiles('kotlin', 'gradle/libs.versions.toml', 'kzstd/module.yaml', 'abitool/module.yaml', 'project.yaml') }}
+          key: kotlin-${{ runner.os }}-${{ hashFiles('kotlin', 'gradle/libs.versions.toml', 'kzstd/module.yaml', 'plugins/*/module.yaml', 'plugins/*/plugin.yaml', 'project.yaml') }}
           restore-keys: |
             kotlin-${{ runner.os }}-
 

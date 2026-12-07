@@ -38,28 +38,31 @@ signed off. To fix retroactively: `git rebase --signoff HEAD~N && git push --for
 |---|---|
 | Full build (all 13 targets) | `./kotlin build` |
 | JVM tests (incl. the zstd-jni interop oracle) | `./kotlin test -m kzstd -p jvm` |
-| API surface check | `./kotlin run -m abitool -- check "$PWD/build" api kzstd` |
-| API surface dump (after an intended change) | `./kotlin run -m abitool -- dump "$PWD/build" api kzstd` |
+| API surface check (after `./kotlin build` on macOS) | `./kotlin check abi -m kzstd` |
+| API surface dump (after an intended change) | `./kotlin do updateAbi -m kzstd` |
 | Static analysis (detekt) | `./kotlin check detekt -m kzstd` |
-| Formatting (ktlint CLI 1.8.0, check only; needs a `java` on `PATH`, which the wrapper does not provide) | `java -jar ktlint-cli-1.8.0-all.jar "kzstd/src/**/*.kt" "kzstd/test*/**/*.kt"` |
+| Formatting, license headers and Native-safe test names (ktlint 1.8.0) | `./kotlin check lint -m kzstd` |
+| Fix formatting and stamp missing headers | `./kotlin do lintFormat -m kzstd` |
+| JVM coverage (Kover) | `./kotlin do koverAgent -m kzstd`, then `./kotlin test -m kzstd -p jvm --jvm-args="$(cat build/kover/kzstd.jvm-args)"`, then `./kotlin do koverReport -m kzstd` |
+| API docs (Dokka, to `build/dokka/kzstd`) | `./kotlin do dokka -m kzstd` |
 | Regenerate the trained test dictionary | `python3 scripts/train_test_dict.py` |
 
 The `kotlin` wrapper provisions the Toolchain and its own JDK, so there is no separate JDK to
 install. Run `./kotlin` from the repo root. `.github/workflows/toolchain-update.yml` runs
 `./kotlin update` nightly and opens a pull request when a new Toolchain is out; a person merges it.
 
-detekt runs through the local plugin in `plugins/detekt`, without type resolution. ktlint reads `.editorconfig`, so that file remains the
-single source of Kotlin style; CI runs the ktlint CLI in check mode, so reformat with
-`java -jar ktlint-cli-1.8.0-all.jar -F ...` before committing. Pre-existing findings in the RFC
+detekt runs through the vendored plugin in `plugins/detekt` over the main and test sources, without type resolution. The `lint` plugin runs ktlint, which reads
+`.editorconfig`, so that file remains the single source of Kotlin style, and checks that every file opens with
+`config/license-header.txt`. Pre-existing findings in the RFC
 8878 engine (lifted verbatim from TAKPacket-SDK) are recorded in `kzstd/detekt/baseline.xml`; the
 gate blocks *new* issues.
 
 ## Public API changes
 
-The public API is captured in `api/kzstd.api` and `api/kzstd.klib.api` by `abitool`,
+The public API is captured in `api/kzstd.api` and `api/kzstd.klib.api` by the `abi` plugin,
 with `settings.kotlin.explicitApi: strict` requiring every public declaration to say so. After an **intentional** public-API change, run
-`./kotlin run -m abitool -- dump "$PWD/build" api kzstd` and commit the regenerated
-`api/kzstd.api` and `api/kzstd.klib.api` in the same PR. The `check` mode fails on
+`./kotlin do updateAbi -m kzstd` and commit the regenerated
+`api/kzstd.api` and `api/kzstd.klib.api` in the same PR. `./kotlin check abi` fails on
 unintended drift, and CI runs it. Never edit the `.api` files by hand.
 
 ## Changelog
@@ -89,7 +92,7 @@ The changelog is also what the GitHub Release page says. `release.yml` puts
 1. Branch off `main`.
 2. Make the change; add tests for any new behavior.
 3. Run `./kotlin build` and fix anything red. If you changed the public API, run
-   the `abitool dump` command above and commit the result.
+   `./kotlin do updateAbi -m kzstd` and commit the result.
 4. Add a `CHANGELOG.md` entry under `## [Unreleased]` if a consumer would notice —
    see [Changelog](#changelog) above. An `api/*.api` move always needs one.
 5. Sign off every commit (`git commit -s`).

@@ -27,10 +27,13 @@ frames that interoperate with libzstd in both directions. It was extracted from
   index). All `internal`; not part of the public API.
 - `kzstd/test`, `kzstd/test@jvm`, `kzstd/test@native`, `kzstd/test@wasmWasi` — tests.
 - `kzstd/module.yaml` and `project.yaml` — the Kotlin Toolchain build; `./kotlin` is the wrapper.
-- `abitool/` — the ABI dump and check tool; `plugins/detekt/` — the local detekt plugin.
+- `plugins/` — Toolchain plugins vendored from [meshtastic/toolchain-plugins](https://github.com/meshtastic/toolchain-plugins):
+  abi (API dumps and check), detekt, lint (ktlint, license headers and Native-safe test names), kover (JVM coverage)
+  and dokka (API docs). Change them there and re-run `scripts/sync-toolchain-plugins.sh <ref> abi detekt dokka kover lint`;
+  CI's `--verify` fails on a local edit.
 - `scripts/train_test_dict.py` — regenerates the committed trained test dictionary.
 
-The library is one module, `kzstd`; `abitool` and `plugins/detekt` are build tools, not
+The library is one module, `kzstd`; `plugins/*` are build tools, not
 published. The `bom` scaffolding used by larger meshtastic KMP SDKs would be
 over-engineering here.
 
@@ -63,8 +66,8 @@ over-engineering here.
 - **The public API throws only `ZstdException`** (annotated `@Throws` so it bridges
   to Swift / Kotlin-Native callers instead of aborting the process).
 - **`explicitApi()` + the ABI check with the klib dump:** run
-  `./kotlin run -m abitool -- dump "$PWD/build" api kzstd` on macOS after any public-API change
-  and commit both `api/kzstd.api` and `api/kzstd.klib.api`. CI runs `check`, which fails on
+  `./kotlin do updateAbi -m kzstd` on macOS after any public-API change
+  and commit both `api/kzstd.api` and `api/kzstd.klib.api`. CI runs `./kotlin check abi`, which fails on
   drift.
 - **Frames stay libzstd-interoperable in both directions** — guarded by the
   JVM-test zstd-jni oracle and the pinned cross-target dict-entropy fixture.
@@ -74,7 +77,7 @@ over-engineering here.
 ```bash
 ./kotlin build                                        # compile all 13 targets
 ./kotlin test -m kzstd -p jvm                         # JVM tests (incl. the zstd-jni interop oracle)
-./kotlin run -m abitool -- dump "$PWD/build" api kzstd   # refresh the API baseline after public-API changes
+./kotlin do updateAbi -m kzstd                           # refresh the API baseline after public-API changes
 python3 scripts/train_test_dict.py                    # regenerate the trained test dictionary
 ```
 
