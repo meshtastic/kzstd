@@ -56,8 +56,8 @@ gate blocks *new* issues.
 
 ## Public API changes
 
-The public API is captured in `api/kzstd.api` by the binary-compatibility-validator
-and `explicitApi()`. After an **intentional** public-API change, run
+The public API is captured in `api/kzstd.api` and `api/kzstd.klib.api` by `abitool`,
+with `settings.kotlin.explicitApi: strict` requiring every public declaration to say so. After an **intentional** public-API change, run
 `./kotlin run -m abitool -- dump "$PWD/build" api kzstd` and commit the regenerated
 `api/kzstd.api` and `api/kzstd.klib.api` in the same PR. The `check` mode fails on
 unintended drift, and CI runs it. Never edit the `.api` files by hand.
