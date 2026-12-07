@@ -11,6 +11,13 @@ plugins:
     enabled: true
     configFile: detekt/detekt.yml
     buildUponDefaultConfig: true
+  dokka:
+    enabled: true
+  kover:
+    enabled: true
+  lint:
+    enabled: true
+    licenseHeader: ../config/license-header.txt
 
 settings:
   kotlin:

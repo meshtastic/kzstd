@@ -27,10 +27,11 @@ frames that interoperate with libzstd in both directions. It was extracted from
   index). All `internal`; not part of the public API.
 - `kzstd/test`, `kzstd/test@jvm`, `kzstd/test@native`, `kzstd/test@wasmWasi` — tests.
 - `kzstd/module.yaml` and `project.yaml` — the Kotlin Toolchain build; `./kotlin` is the wrapper.
-- `abitool/` — the ABI dump and check tool; `plugins/detekt/` — the local detekt plugin.
+- `abitool/` — the ABI dump and check tool; `plugins/` — local Toolchain plugins: detekt, lint (ktlint and
+  license headers), kover (JVM coverage) and dokka (API docs).
 - `scripts/train_test_dict.py` — regenerates the committed trained test dictionary.
 
-The library is one module, `kzstd`; `abitool` and `plugins/detekt` are build tools, not
+The library is one module, `kzstd`; `abitool` and `plugins/*` are build tools, not
 published. The `bom` scaffolding used by larger meshtastic KMP SDKs would be
 over-engineering here.
 

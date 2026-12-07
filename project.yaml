@@ -2,6 +2,12 @@ modules:
   - abitool
   - kzstd
   - plugins/detekt
+  - plugins/dokka
+  - plugins/kover
+  - plugins/lint
 
 plugins:
   - ./plugins/detekt
+  - ./plugins/dokka
+  - ./plugins/kover
+  - ./plugins/lint
