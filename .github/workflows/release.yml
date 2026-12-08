@@ -115,29 +115,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: scripts/release-checks.sh green-ci "$(git rev-parse HEAD)"
 
-      - name: Point the toolchain caches at one directory
-        run: |
-          {
-            echo "KOTLIN_CLI_BOOTSTRAP_CACHE_DIR=$HOME/kotlin-cache/cli"
-            echo "KOTLIN_SHARED_CACHE_DIR=$HOME/kotlin-cache/shared"
-            echo "MAVEN_LOCAL=$RUNNER_TEMP/m2"
-          } >> "$GITHUB_ENV"
+      - name: Stage the Maven Local directory
+        run: echo "MAVEN_LOCAL=$RUNNER_TEMP/m2" >> "$GITHUB_ENV"
 
-      - name: Cache the Kotlin Toolchain and dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Kotlin Toolchain setup
+        uses: meshtastic/.github/actions/kotlin-toolchain-setup@7f368d62b3d89ec78718d46c3fac8ebcf9fc3fd7 # master
         with:
-          path: |
-            ~/kotlin-cache
-            ~/.konan
-          key: kotlin-${{ runner.os }}-${{ hashFiles('kotlin', 'gradle/libs.versions.toml', 'kzstd/module.yaml', 'plugins/*/module.yaml', 'plugins/*/plugin.yaml', 'project.yaml') }}
-          restore-keys: |
-            kotlin-${{ runner.os }}-
+          cache: false
 
       - name: Build every module
         run: ./kotlin build
 
       - name: Test (JVM, Wasm, macOS)
-        run: ./kotlin test -m kzstd -p jvm -p wasmJs -p macosArm64
+        uses: meshtastic/.github/actions/kotlin-toolchain-test@7f368d62b3d89ec78718d46c3fac8ebcf9fc3fd7 # master
+        with:
+          title: "Release gate: JVM, Wasm, macosArm64"
+          args: -m kzstd -p jvm -p wasmJs -p macosArm64
 
       # The Toolchain never signs a Maven Local publication; signing happens on the Central upload.
       - name: Stage artifacts locally
