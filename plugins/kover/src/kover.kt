@@ -39,6 +39,7 @@ fun koverAgent(settings: Settings, @Input agentClasspath: Classpath, dataDir: St
 
 @TaskAction(executionAvoidance = ExecutionAvoidance.Disabled)
 fun koverReport(
+    settings: Settings,
     @Input cliClasspath: Classpath,
     dataDir: String,
     moduleName: String,
@@ -58,6 +59,9 @@ fun koverReport(
         add(data.toString())
         add("--classfiles")
         add(classes.artifact.toString())
+        // The agent's filters only stop recording: the report needs them too, or a skipped class counts as uncovered.
+        settings.includes.forEach { add("--include"); add(it) }
+        settings.excludes.forEach { add("--exclude"); add(it) }
         sources.sourceDirectories.forEach {
             add("--src")
             add(it.toString())

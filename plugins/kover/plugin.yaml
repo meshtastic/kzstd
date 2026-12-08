@@ -12,6 +12,7 @@ tasks:
 
   report:
     action: !org.meshtastic.toolchain.kover.koverReport
+      settings: ${pluginSettings}
       cliClasspath:
         - org.jetbrains.kotlinx:kover-cli:0.9.11
       dataDir: ${agent.action.dataDir}
