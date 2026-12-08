@@ -22,7 +22,8 @@ fun dokkaHtml(
     outDirPath: String,
     @Output configDir: Path,
 ) {
-    val out = Path.of(outDirPath).createDirectories()
+    // Dokka leaves pages of removed declarations behind, so each run starts from an empty directory.
+    val out = Path.of(outDirPath).also { it.toFile().deleteRecursively() }.createDirectories()
     val src = Path.of(moduleDirPath, "src")
     val config = configDir.createDirectories().resolve("dokka.json")
     config.writeText(
