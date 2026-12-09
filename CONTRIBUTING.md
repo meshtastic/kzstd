@@ -68,24 +68,31 @@ unintended drift, and CI runs it. Never edit the `.api` files by hand.
 ## Changelog
 
 [`CHANGELOG.md`](CHANGELOG.md) is hand-written in
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form, and nothing generates an
-entry from a commit. `scripts/changelog.sh` cuts and reads sections without re-rendering
-the file, so prose under any heading survives a release.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form, and no entry is generated from
+a commit. A PR never edits it. The entry is a fragment file, `changelog.d/<name>.<section>.md`,
+where `<name>` is the PR number or a short slug and `<section>` is `breaking`, `added`,
+`changed`, `deprecated`, `removed`, `fixed` or `security`. The file holds the `- ` bullets
+exactly as they will read in the changelog; [`changelog.d/README.md`](changelog.d/README.md)
+has the format.
 
-Add an entry under `## [Unreleased]` for anything a consumer would notice — a new or
-changed public API, a behaviour change, a fix to something they could have hit, a
-security property, a compressed-output or frame-format change. Refactors, test-only
-changes and CI work need none.
+`scripts/changelog.sh check` validates the fragments in CI, and `scripts/changelog.sh preview`
+shows what the next release folds in. The script folds, cuts and reads sections without
+re-rendering the file, so prose under any heading survives a release.
 
-**A change that moves `api/kzstd.api` or `api/kzstd.klib.api` always needs an entry**,
-and it goes under `### Breaking` if a consumer has to change code rather than just
-recompile. `Breaking` comes first in a section for that reason: with committed ABI
-dumps, the first thing a consumer needs to know is whether recompiling is enough.
+Add a fragment for anything a consumer would notice: a new or changed public API, a behaviour
+change, a fix to something they could have hit, a security property, a compressed-output or
+frame-format change. Refactors, test-only changes and CI work need none.
+
+**A change that moves `api/kzstd.api` or `api/kzstd.klib.api` always needs a fragment**, and
+it is `breaking` if a consumer has to change code rather than just recompile. `### Breaking`
+comes first in a section for that reason: with committed ABI dumps, the first thing a consumer
+needs to know is whether recompiling is enough.
 
 The changelog is also what the GitHub Release page says. `release.yml` puts
 `scripts/changelog.sh notes X.Y.Z` in the release body, and GitHub's own
-`generate_release_notes` is off, so a release is described once. Releasing is in
-[RELEASING.md](RELEASING.md).
+`generate_release_notes` is off, so a release is described once. A release PR runs
+`scripts/changelog.sh cut X.Y.Z`, which folds the fragments into `## [Unreleased]` before
+cutting. Releasing is in [RELEASING.md](RELEASING.md).
 
 ## Submitting a change
 

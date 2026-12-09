@@ -89,9 +89,9 @@ on their own host.
 ## Publishing
 
 Maven Central via the Kotlin Toolchain (`./kotlin publish mavenCentral`, `org.meshtastic:kzstd`);
-the first Toolchain release is staged with `publishingMode: manual`. JitPack is no longer a
+`release.yml` publishes the validated upload itself once it matches the checked bundle. JitPack is no longer a
 channel. A release is a merged release PR plus a dispatch of `release.yml`; see `RELEASING.md`.
-Cut changelog sections with `scripts/changelog.sh`, never by re-rendering the file.
+Record a changelog entry as a `changelog.d/<name>.<section>.md` fragment (format in `changelog.d/README.md`); never edit `CHANGELOG.md` in a PR. Cut sections with `scripts/changelog.sh`, never by re-rendering the file.
 
 ## Conventions
 
