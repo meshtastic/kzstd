@@ -41,7 +41,7 @@ settings:
     publishSources: true
     mavenCentral:
       enabled: true
-      publishingMode: auto
+      publishingMode: manual
     pom:
       name: kzstd
       description: Pure-Kotlin multiplatform Zstandard (zstd) codec with dictionary support, interoperable with libzstd, zero runtime dependencies.

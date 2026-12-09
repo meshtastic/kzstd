@@ -20,17 +20,13 @@ a channel: consumers take the artifacts from Central.
    branch `release/next`.
 2. Review the PR: its changelog section is the GitHub Release body, verbatim.
 3. Merge it. `release.yml` runs on the `CHANGELOG.md` change: it waits for green CI on the merge
-   commit, runs every gate, publishes to Maven Central (`publishingMode: auto`), then tags and makes
-   the GitHub Release.
+   commit, runs every gate, uploads to Central, checks the upload is the checked bundle, publishes it, then
+   tags and makes the GitHub Release. No Portal click.
 
 Dispatching `release.yml` retries a release (`version` defaults to the newest in `CHANGELOG.md`);
 `-f dry_run=true` runs every gate from any branch and tags, publishes and releases nothing. Pushing a
 `vX.Y.Z` tag on `main` runs the same workflow. A PR opened without the release GitHub App starts no
 checks: close and reopen it.
-
-The daily Maven Central probe (`central-probe.yml`) fails while a GitHub Release from the last two weeks
-is still not on repo1 six hours after it was made: check its deployment in the Central Portal, and
-dispatch `release.yml` with `force_upload=true` if it failed or was dropped.
 
 ## What the workflow checks, in order
 
@@ -73,8 +69,9 @@ have stopped at.
 
 ## After releasing
 
-`publishingMode` is `auto`: the upload waits until Central has validated and published
-the deployment, and nothing can be taken back after that, which is why every gate runs first.
+`publishingMode` stays `manual`, so the upload stops at VALIDATED and nothing is public until
+the workflow has compared it with the checked bundle and published it through the Portal API.
+Nothing can be taken back after that, which is why every gate runs first.
 
 `repo1.maven.org` lags the Central Portal by 10 to 30 minutes. Downstream bumps wait
 until `https://repo1.maven.org/maven2/org/meshtastic/kzstd-jvm/X.Y.Z/` resolves.
