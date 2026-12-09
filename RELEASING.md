@@ -66,6 +66,8 @@ A dry run signs with a throwaway key and runs the real `./kotlin publish mavenCe
 against a local stand-in for the Portal, with credentials Central would refuse
 (`rehearse`). It runs every gate, then fails listing each one a real release would
 have stopped at.
+Green CI is the exception: the resolve job checks it first, and a dry run on a commit without
+it stops there.
 
 ## After releasing
 
