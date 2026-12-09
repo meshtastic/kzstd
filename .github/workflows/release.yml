@@ -72,8 +72,10 @@ jobs:
             push:tag) V="${GITHUB_REF_NAME#v}" ;;
             push:branch)
               V="$newest"
-              # The release commit, not the head of a batch the merge queue pushed after it.
-              sha=$(git log -1 --format=%H -- CHANGELOG.md)
+              # The commit that cut V, not the head of a batch the merge queue pushed after it, nor a later
+              # CHANGELOG.md edit that merged before a retry.
+              sha=$(git log --format=%H -S"## [$V]" -- CHANGELOG.md | tail -1)
+              sha=${sha:-$(git rev-parse HEAD)}
               # Any other CHANGELOG.md edit, or a revert, names a version that is already out.
               rc=0
               git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null || rc=$?
