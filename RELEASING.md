@@ -12,16 +12,21 @@ a channel: consumers take the artifacts from Central.
 
 ## Cutting a release
 
-1. Pick `X.Y.Z` (SemVer; before 1.0 a minor may break).
-2. On a branch, set `VERSION` and `settings.publishing.version` in `kzstd/module.yaml` to
-   `X.Y.Z`, and run `scripts/changelog.sh cut X.Y.Z`. That folds the `changelog.d/` fragments into `## [Unreleased]` and moves it under a dated
-   `## [X.Y.Z]` heading and updates the compare links, touching nothing else. It refuses
-   an empty Unreleased.
-3. If the public API changed, `./kotlin do updateAbi -m kzstd` and commit `api/`.
-4. Commit `chore(release): X.Y.Z` (signed off), open the PR and merge it.
-5. `gh workflow run release.yml --repo meshtastic/kzstd -f version=X.Y.Z`. Add
-   `-f dry_run=true` to run every gate without tagging or publishing; a dry run may
-   start from any branch. Pushing a `vX.Y.Z` tag on `main` runs the same workflow.
+1. `gh workflow run prepare-release.yml --repo meshtastic/kzstd` opens or updates the `chore(release): X.Y.Z` PR.
+   It infers `X.Y.Z` from `changelog.d/`: Breaking or Removed entries bump for a break, Added or
+   Deprecated for a feature, anything else a patch, and before 1.0 a break bumps the minor. The API
+   dumps changed since the last tag are a floor, so a removed declaration always bumps for a break.
+   `-f version=X.Y.Z` overrides it. It stamps `VERSION` and `settings.publishing.version` in `kzstd/module.yaml`, runs `scripts/changelog.sh cut X.Y.Z` and pushes
+   branch `release/next`.
+2. Review the PR: its changelog section is the GitHub Release body, verbatim.
+3. Merge it. `release.yml` runs on the `CHANGELOG.md` change: it waits for green CI on the merge
+   commit, runs every gate, uploads to Central, then tags and makes the GitHub Release. Release the
+   deployment in the Central Portal once the workflow is green.
+
+Dispatching `release.yml` retries a release (`version` defaults to the newest in `CHANGELOG.md`);
+`-f dry_run=true` runs every gate from any branch and tags, publishes and releases nothing. Pushing a
+`vX.Y.Z` tag on `main` runs the same workflow. A PR opened without the release GitHub App starts no
+checks: close and reopen it.
 
 ## What the workflow checks, in order
 
