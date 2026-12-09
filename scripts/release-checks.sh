@@ -9,7 +9,7 @@
 #       Maven Central rejects such a release only after the tag is already out.
 #   scripts/release-checks.sh wasm-ids <version>
 #       Fail unless $MAVEN_LOCAL stages kzstd-wasm-js and kzstd-wasm-wasi for <version>, the ids consumers resolve.
-#       Kotlin Toolchain 0.14.1 stages kzstd-wasmjs and kzstd-wasmwasi instead.
+#       Toolchains before 0.15.0 stage kzstd-wasmjs and kzstd-wasmwasi instead.
 set -euo pipefail
 
 die() {
