@@ -25,6 +25,7 @@ Fill out the sections below. Delete any that don't apply.
 - [ ] I have read [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - [ ] If this changes the public API, I have run `./kotlin do updateAbi -m kzstd` and committed the regenerated `api/*` files.
 - [ ] If this changes codec behavior or the wire frame, I have verified round-trip and libzstd interop (`./kotlin test -m kzstd -p jvm`).
+- [ ] A consumer-visible change has a `changelog.d/` fragment, and `CHANGELOG.md` is untouched.
 - [ ] I have run `./kotlin build` locally and it passes.
 
 ## How was this verified?

@@ -14,7 +14,7 @@ a channel: consumers take the artifacts from Central.
 
 1. Pick `X.Y.Z` (SemVer; before 1.0 a minor may break).
 2. On a branch, set `VERSION` and `settings.publishing.version` in `kzstd/module.yaml` to
-   `X.Y.Z`, and run `scripts/changelog.sh cut X.Y.Z`. That moves `## [Unreleased]` under a dated
+   `X.Y.Z`, and run `scripts/changelog.sh cut X.Y.Z`. That folds the `changelog.d/` fragments into `## [Unreleased]` and moves it under a dated
    `## [X.Y.Z]` heading and updates the compare links, touching nothing else. It refuses
    an empty Unreleased.
 3. If the public API changed, `./kotlin do updateAbi -m kzstd` and commit `api/`.
