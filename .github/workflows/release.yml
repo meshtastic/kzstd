@@ -1,7 +1,9 @@
 name: Release
 
 # Dispatch from main with the version a merged release PR set, or push its tag.
-# A dispatch pushes the tag only after every gate, so a refused dispatch leaves no tag.
+# A dispatch uploads to Central, then pushes the tag, only after every gate, so a refused dispatch leaves no tag.
+# A dry run runs every gate, rehearses the upload against a local stand-in Portal, and ends with a verdict naming
+# each gate a real release would stop at.
 # A pushed tag runs the same gates but already exists, and the org forbids deleting tags,
 # so a refused pushed tag is spent: fix the cause and release the next patch.
 on:
@@ -15,6 +17,11 @@ on:
         type: string
       dry_run:
         description: 'Run every gate and stage the artifacts, but tag, publish and release nothing'
+        required: false
+        type: boolean
+        default: false
+      force_upload:
+        description: 'Upload even though the GitHub Release exists (the deployment was dropped in the Portal)'
         required: false
         type: boolean
         default: false
@@ -44,6 +51,8 @@ jobs:
       statuses: read
     env:
       DRY_RUN: ${{ inputs.dry_run || false }}
+      FORCE_UPLOAD: ${{ inputs.force_upload || false }}
+      BUNDLE: build/tasks/_kzstd_prepareMavenCentralBundle/kzstd-central-bundle.zip
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,6 +79,7 @@ jobs:
           fi
 
       - name: Verify the version sources agree
+        id: sources
         env:
           V: ${{ steps.version.outputs.version }}
         run: |
@@ -83,6 +93,7 @@ jobs:
           if git rev-parse --quiet --verify "v$V^{commit}" >/dev/null &&
              [ "$(git rev-parse "v$V^{commit}")" != "$(git rev-parse HEAD)" ]; then
             if [ "$DRY_RUN" = true ]; then
+              echo "tag-taken=true" >> "$GITHUB_OUTPUT"
               echo "::warning::v$V already exists on another commit; a real release would stop here"
             else
               echo "::error::v$V already exists on another commit"
@@ -108,12 +119,15 @@ jobs:
           EOF
           cat release-notes.md
 
+      - name: Release gates
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-release@6fe05df71dfa508a40c651016daff1e6a8d9be65 # kotlin-toolchain-release
+
       # CI does not run on tags, so the Apple tests this runner cannot execute are only
       # guaranteed by the required checks having passed on this exact commit.
       - name: Require green CI on the commit being released
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/release-checks.sh green-ci "$(git rev-parse HEAD)"
+        run: '"$RELEASE_CHECKS" green-ci "$(git rev-parse HEAD)"'
 
       - name: Stage the Maven Local directory
         run: echo "MAVEN_LOCAL=$RUNNER_TEMP/m2" >> "$GITHUB_ENV"
@@ -138,18 +152,44 @@ jobs:
           KOTLIN_CLI_JAVA_OPTIONS="-Dmaven.repo.local=$MAVEN_LOCAL" ./kotlin publish mavenLocal
 
       - name: Refuse a -SNAPSHOT dependency
-        run: scripts/release-checks.sh no-snapshots "${{ steps.version.outputs.version }}"
+        id: snapshots
+        continue-on-error: ${{ env.DRY_RUN == 'true' }}
+        run: '"$RELEASE_CHECKS" no-snapshots "${{ steps.version.outputs.version }}"'
 
       # Toolchains before 0.15.0 publish kzstd-wasmjs and kzstd-wasmwasi; a release under those ids strands consumers.
       - name: Refuse renamed wasm artifacts
-        run: scripts/release-checks.sh wasm-ids "${{ steps.version.outputs.version }}"
+        id: wasm
+        continue-on-error: ${{ env.DRY_RUN == 'true' }}
+        run: '"$RELEASE_CHECKS" wasm-ids "${{ steps.version.outputs.version }}" kzstd-wasm-js kzstd-wasm-wasi'
+
+      # A dry run signs with a key made here, so it needs no secrets.
+      - name: Make a throwaway signing key
+        if: env.DRY_RUN == 'true'
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          gpg --batch --quiet --passphrase '' --quick-gen-key 'kzstd dry run <dry-run@invalid>' ed25519 sign never
+          gpg --batch --armor --export-secret-keys > "$RUNNER_TEMP/dry-run-key.asc"
+
+      # The bundle is what `publish mavenCentral` uploads. Checking it against Maven Local, which is what gets
+      # attested, keeps the attestation honest; the digest outlives the re-signing every publish does.
+      - name: Build and check the Central bundle
+        id: bundle
+        continue-on-error: ${{ env.DRY_RUN == 'true' }}
+        env:
+          SIGNING_KEY: ${{ env.DRY_RUN != 'true' && secrets.SIGNING_KEY || '' }}
+        run: |
+          if [ "$DRY_RUN" = true ]; then SIGNING_KEY=$(cat "$RUNNER_TEMP/dry-run-key.asc"); fi
+          KOTLIN_TOOLCHAIN_SIGNING_KEY="$SIGNING_KEY" ./kotlin task :kzstd:prepareMavenCentralBundle
+          "$RELEASE_CHECKS" bundle "${{ steps.version.outputs.version }}" "$BUNDLE"
+          "$RELEASE_CHECKS" bundle-digest "$BUNDLE" > "$RUNNER_TEMP/bundle.sha256"
 
       - name: Collect every staged artifact for attestation
         run: |
           mkdir -p maven-attestation
           find "$MAVEN_LOCAL/org/meshtastic" -path "*/${{ steps.version.outputs.version }}/*" -type f \
-            \( -name '*.jar' -o -name '*.klib' -o -name '*.pom' -o -name '*.module' \) \
-            -exec cp {} maven-attestation/ \;
+            ! -name '*.asc' ! -name '*.md5' ! -name '*.sha1' ! -name '*.sha256' ! -name '*.sha512' \
+            ! -name '_remote.repositories' -exec cp {} maven-attestation/ \;
           ls -1 maven-attestation
 
       - name: Attest the staged artifacts
@@ -158,25 +198,40 @@ jobs:
         with:
           subject-path: maven-attestation/*
 
-      - name: Check Maven Central state
-        # Sonatype rejects a re-upload, so a re-run after a partial release skips the publish.
+      # The real publish command, pointed at a local stand-in for the Portal with credentials Central would refuse.
+      - name: Rehearse the Central upload
+        id: rehearsal
+        if: env.DRY_RUN == 'true'
+        continue-on-error: true
+        run: |
+          "$RELEASE_CHECKS" rehearse "$BUNDLE" "$RUNNER_TEMP/dry-run-key.asc"
+          "$RELEASE_CHECKS" bundle-digest "$BUNDLE" | diff "$RUNNER_TEMP/bundle.sha256" - ||
+            { echo "::error::the uploaded bundle is not the checked one"; exit 1; }
+
+      # Sonatype rejects a re-upload, so a re-run after a partial release skips the publish. force_upload is for a
+      # deployment that was dropped in the Portal after the GitHub Release was made.
+      - name: Check whether this version was uploaded
         id: central
         env:
-          V: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Only a 404 means unpublished; anything else stops the release rather than guess.
-          for _ in 1 2 3 4 5; do
-            HTTP=$(curl -sS -o /dev/null -w "%{http_code}" \
-              "https://repo1.maven.org/maven2/org/meshtastic/kzstd-jvm/$V/kzstd-jvm-$V.pom" || echo 000)
-            echo "Maven Central POM probe for $V: HTTP $HTTP"
-            case "$HTTP" in
-              200) echo "published=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
-              404) echo "published=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
-            esac
-            sleep 20
-          done
-          echo "::error::Maven Central did not answer 200 or 404 for $V"
-          exit 1
+          if [ "$FORCE_UPLOAD" = true ]; then echo "uploaded=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "uploaded=$("$RELEASE_CHECKS" uploaded "${{ steps.version.outputs.version }}" kzstd-jvm)" >> "$GITHUB_OUTPUT"
+
+      # publishingMode is manual: the upload waits in the Central Portal to be released by hand.
+      - name: Publish to Maven Central
+        id: publish
+        if: env.DRY_RUN != 'true' && steps.central.outputs.uploaded != 'true'
+        env:
+          KOTLIN_TOOLCHAIN_SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_USERNAME: ${{ secrets.OSSRH_USERNAME }}
+          KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
+        run: |
+          ./kotlin publish mavenCentral 2>&1 | tee "$RUNNER_TEMP/publish.log"
+          id=$("$RELEASE_CHECKS" deployment-id "$RUNNER_TEMP/publish.log")
+          echo "deployment=$id" >> "$GITHUB_OUTPUT"
+          "$RELEASE_CHECKS" bundle-digest "$BUNDLE" | diff "$RUNNER_TEMP/bundle.sha256" - ||
+            { echo "::error::deployment $id is not the checked bundle; drop it in the Central Portal"; exit 1; }
 
       - name: Push the release tag
         if: env.DRY_RUN != 'true'
@@ -192,15 +247,6 @@ jobs:
           git tag -a "v$V" -m "v$V"
           git push origin "v$V"
 
-      # publishingMode is manual: the upload waits in the Central Portal to be released by hand.
-      - name: Publish to Maven Central
-        if: env.DRY_RUN != 'true' && steps.central.outputs.published != 'true'
-        env:
-          KOTLIN_TOOLCHAIN_SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-          KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_USERNAME: ${{ secrets.OSSRH_USERNAME }}
-          KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
-        run: ./kotlin publish mavenCentral
-
       - name: Create or update the GitHub Release
         if: env.DRY_RUN != 'true'
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
@@ -209,6 +255,28 @@ jobs:
           name: v${{ steps.version.outputs.version }}
           body_path: release-notes.md
 
-      - name: Dry-run summary
+      # Without the GitHub Release a re-run uploads again, so the waiting deployment has to go first.
+      - name: Name the deployment a re-run would duplicate
+        if: failure() && steps.publish.outputs.deployment != ''
+        run: |
+          echo "::error::deployment ${{ steps.publish.outputs.deployment }} was uploaded but the release did not finish; drop it at https://central.sonatype.com/publishing/deployments before re-running"
+
+      - name: Point at the waiting deployment
+        if: steps.publish.outputs.deployment != ''
+        run: |
+          echo "Release deployment \`${{ steps.publish.outputs.deployment }}\` at https://central.sonatype.com/publishing/deployments" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dry-run verdict
         if: env.DRY_RUN == 'true'
-        run: echo "dry run passed every gate for ${{ steps.version.outputs.version }}; nothing was tagged, published or released"
+        run: |
+          refused=""
+          [ "${{ steps.sources.outputs.tag-taken }}" != true ] || refused="$refused existing-tag"
+          [ "${{ steps.snapshots.outcome }}" = success ] || refused="$refused no-snapshots"
+          [ "${{ steps.wasm.outcome }}" = success ] || refused="$refused wasm-ids"
+          [ "${{ steps.bundle.outcome }}" = success ] || refused="$refused bundle"
+          [ "${{ steps.rehearsal.outcome }}" = success ] || refused="$refused upload-rehearsal"
+          if [ -n "$refused" ]; then
+            echo "::error::a real release of ${{ steps.version.outputs.version }} would stop at:$refused"
+            exit 1
+          fi
+          echo "dry run passed every gate for ${{ steps.version.outputs.version }}; nothing was tagged, published or released"

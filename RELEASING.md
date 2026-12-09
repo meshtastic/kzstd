@@ -25,25 +25,42 @@ a channel: consumers take the artifacts from Central.
 
 ## What the workflow checks, in order
 
+Each gate is a command of `release-checks.sh` from the
+[`kotlin-toolchain-release`](https://github.com/meshtastic/.github/tree/master/actions/kotlin-toolchain-release)
+action, which a maintainer can also run from a shell.
+
 1. The commit is on `main` (skipped for a dry run).
 2. The version equals `VERSION` and `settings.publishing.version` in `kzstd/module.yaml`, and
    any existing `vX.Y.Z` tag points at this commit.
 3. `scripts/changelog.sh notes X.Y.Z` finds a non-empty section. It becomes the GitHub
    Release body verbatim.
 4. Every check the `main` ruleset requires passed on this commit
-   (`scripts/release-checks.sh green-ci`), including the macOS job's iOS simulator
+   (`green-ci`), including the macOS job's iOS simulator
    tests and ABI check.
 5. On macOS, where the Toolchain builds the Apple targets: `./kotlin build`, the JVM,
    Wasm and macOS tests, then `./kotlin publish mavenLocal` into `$RUNNER_TEMP/m2`
    (unsigned; signing happens on the Central upload).
-6. No staged POM or module depends on a `-SNAPSHOT`
-   (`scripts/release-checks.sh no-snapshots`). Central rejects that only after upload.
-7. If `X.Y.Z` is already on `repo1.maven.org` the publish is skipped, so a re-run is
-   safe.
+6. No staged POM or module depends on a `-SNAPSHOT` (`no-snapshots`). Central rejects
+   that only after upload.
+7. The wasm artifacts are staged as `kzstd-wasm-js` and `kzstd-wasm-wasi`, the ids
+   consumers resolve (`wasm-ids`).
+8. The Central bundle (`./kotlin task :kzstd:prepareMavenCentralBundle`) holds exactly
+   the staged files, byte for byte apart from signatures and checksums (`bundle`), so
+   the attested files are the uploaded ones.
 
-Then it attests every staged artifact, pushes the annotated `vX.Y.Z` tag if it is
-missing, runs `./kotlin publish mavenCentral`, and creates or updates the GitHub
-Release.
+Then it attests every staged artifact and, unless `X.Y.Z` is already on
+`repo1.maven.org` or its GitHub Release exists (`uploaded`), runs
+`./kotlin publish mavenCentral` and checks the uploaded bundle against the checked one.
+Only after the upload does it push the annotated `vX.Y.Z` tag and create the GitHub
+Release, which marks the upload for a re-run while it waits in the Portal. If a step
+after the upload fails, the job names the deployment: drop it in the Portal before
+re-running, or the re-run uploads a second one. If a deployment is dropped after the
+GitHub Release exists, re-run with `-f force_upload=true`.
+
+A dry run signs with a throwaway key and runs the real `./kotlin publish mavenCentral`
+against a local stand-in for the Portal, with credentials Central would refuse
+(`rehearse`). It runs every gate, then fails listing each one a real release would
+have stopped at.
 
 ## After releasing
 
