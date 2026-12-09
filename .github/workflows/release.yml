@@ -24,7 +24,7 @@ on:
         type: boolean
         default: false
       force_upload:
-        description: 'Upload even though the GitHub Release exists (the deployment was dropped in the Portal)'
+        description: 'Upload even though the GitHub Release exists (the deployment failed or was dropped in the Portal)'
         required: false
         type: boolean
         default: false
@@ -95,7 +95,7 @@ jobs:
 
       - name: Release gates
         if: steps.version.outputs.release == 'true'
-        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-release@27d9831770f1127e078b8b3cf89efa2b083befd2 # kotlin-toolchain-release
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-release@842ac47e8dcc53e4dfb904a2f90aec53794c56d4 # kotlin-toolchain-release
 
       # CI does not run on tags, so the Apple tests this runner cannot execute are only
       # guaranteed by the required checks having passed on this exact commit.
@@ -190,7 +190,7 @@ jobs:
           cat release-notes.md
 
       - name: Release gates
-        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-release@27d9831770f1127e078b8b3cf89efa2b083befd2 # kotlin-toolchain-release
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-release@842ac47e8dcc53e4dfb904a2f90aec53794c56d4 # kotlin-toolchain-release
 
       - name: Stage the Maven Local directory
         run: echo "MAVEN_LOCAL=$RUNNER_TEMP/m2" >> "$GITHUB_ENV"
@@ -213,7 +213,7 @@ jobs:
       # Portal. A dry run signs with a throwaway key, so it reads no secrets.
       - name: Stage and check the Maven Central publication
         id: maven
-        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-publish@27d9831770f1127e078b8b3cf89efa2b083befd2 # kotlin-toolchain-publish
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-publish@842ac47e8dcc53e4dfb904a2f90aec53794c56d4 # kotlin-toolchain-publish
         env:
           KOTLIN_TOOLCHAIN_SIGNING_KEY: ${{ env.DRY_RUN != 'true' && secrets.SIGNING_KEY || '' }}
         with:
@@ -229,11 +229,11 @@ jobs:
         with:
           subject-path: ${{ steps.maven.outputs.attestation }}/*
 
-      # publishingMode is manual: the upload waits in the Central Portal to be released by hand. A version already
-      # uploaded (its GitHub Release exists, or repo1 serves it) is skipped, so a re-run is safe.
+      # publishingMode is auto: the upload waits until Central has published it. A version already uploaded (its
+      # GitHub Release exists, or repo1 serves it) is skipped, so a re-run is safe.
       - name: Upload to Maven Central
         id: upload
-        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-publish@27d9831770f1127e078b8b3cf89efa2b083befd2 # kotlin-toolchain-publish
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-publish@842ac47e8dcc53e4dfb904a2f90aec53794c56d4 # kotlin-toolchain-publish
         env:
           KOTLIN_TOOLCHAIN_SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_USERNAME: ${{ secrets.OSSRH_USERNAME }}
@@ -269,7 +269,7 @@ jobs:
 
       - name: Dry-run verdict
         if: env.DRY_RUN == 'true'
-        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-publish@27d9831770f1127e078b8b3cf89efa2b083befd2 # kotlin-toolchain-publish
+        uses: jamesarich/meshtastic-dotgithub/actions/kotlin-toolchain-publish@842ac47e8dcc53e4dfb904a2f90aec53794c56d4 # kotlin-toolchain-publish
         with:
           phase: verdict
           version: ${{ steps.version.outputs.version }}
