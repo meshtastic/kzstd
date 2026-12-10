@@ -77,6 +77,7 @@ over-engineering here.
 ```bash
 ./kotlin build                                        # compile all 13 targets
 ./kotlin test -m kzstd -p jvm                         # JVM tests (incl. the zstd-jni interop oracle)
+scripts/js-test.sh kzstd                              # Kotlin/JS tests under Node
 ./kotlin do updateAbi -m kzstd                           # refresh the API baseline after public-API changes
 python3 scripts/train_test_dict.py                    # regenerate the trained test dictionary
 ```
