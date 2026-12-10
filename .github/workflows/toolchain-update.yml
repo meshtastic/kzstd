@@ -25,4 +25,4 @@ jobs:
     uses: meshtastic/.github/.github/workflows/toolchain-update.yml@09a16d4a4a6d887ffd755201429bfb948ed3f6f5
     with:
       review-notes: |-
-        Before merging, check the Kotlin pin in `kzstd/module.yaml` and the staged wasm artifact ids (`scripts/release-checks.sh wasm-ids <version>`, after `./kotlin publish mavenLocal`), and read the [Toolchain release notes](https://github.com/JetBrains/kotlin-toolchain/releases).
+        Before merging, check the Kotlin pin in `kzstd/module.yaml` and the staged wasm artifact ids (meshtastic/.github's `actions/kotlin-toolchain-release/release-checks.sh wasm-ids <version>`, after `./kotlin publish mavenLocal`), and read the [Toolchain release notes](https://github.com/JetBrains/kotlin-toolchain/releases).
