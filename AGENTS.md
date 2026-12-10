@@ -90,8 +90,10 @@ on their own host.
 CI's macOS job always runs in the merge queue. A pull request skips it when every
 changed file is docs, a changelog fragment or under `.github/` other than `ci.yml`
 and `.github/actions/`. `main` reruns it for a commit the merge queue did not
-test, and for one that changes the Toolchain cache key, `ci.yml` or the scope
-script; `scripts/ci-scope.sh` has the rules.
+test, and for one that changes the Toolchain cache key or `ci.yml`;
+meshtastic/.github's `actions/ci-scope` has the rules. The job compiles each
+target's klib for the ABI check and links only the test binaries it runs, so run
+`./kotlin build` locally before `./kotlin check abi`.
 
 ## Publishing
 
