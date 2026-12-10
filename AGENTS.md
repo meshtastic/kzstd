@@ -87,6 +87,11 @@ iOS/tvOS *simulator* tests need their SDKs installed (CI runs the full matrix on
 `macos-latest`). Linux/Windows native test binaries are cross-compiled but run only
 on their own host.
 
+CI's macOS job always runs in the merge queue. A pull request that changes only
+docs, changelog fragments or a workflow other than `ci.yml` skips it, and `main`
+reruns it only for a commit the merge queue did not test or one that changes the
+Toolchain cache key; `scripts/ci-scope.sh` has the rules.
+
 ## Publishing
 
 Maven Central via the Kotlin Toolchain (`./kotlin publish mavenCentral`, `org.meshtastic:kzstd`);
