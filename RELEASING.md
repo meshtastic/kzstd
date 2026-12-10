@@ -1,8 +1,8 @@
 # Releasing
 
 kzstd publishes `org.meshtastic:kzstd` to Maven Central with the Kotlin Toolchain
-(`./kotlin publish mavenCentral`), from `.github/workflows/release.yml`. JitPack is no longer
-a channel: consumers take the artifacts from Central.
+(`./kotlin publish mavenCentral`), from `.github/workflows/release.yml`. Consumers take the
+artifacts from Central.
 
 ## Secrets
 

@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for taking the time to file a bug. Please fill in as much of the form as you can.
-        For security issues, **do not file here** — see [`docs/security.md`](../../docs/security.md).
+        For security issues, **do not file here** — see [`SECURITY.md`](../../SECURITY.md).
 
   - type: input
     id: sdk-version
@@ -94,5 +94,5 @@ body:
       options:
         - label: I have searched existing issues and this isn't a duplicate.
           required: true
-        - label: I have read [`docs/security.md`](../../docs/security.md) and confirmed this is not a security-sensitive issue.
+        - label: I have read [`SECURITY.md`](../../SECURITY.md) and confirmed this is not a security-sensitive issue.
           required: true
