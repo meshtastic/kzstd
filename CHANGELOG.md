@@ -4,6 +4,16 @@ All notable changes to kzstd are documented here. The format is based on [Keep a
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
+### Changed
+
+- Built and published with the Kotlin Toolchain instead of Gradle. The
+  coordinates, the wasm artifact ids and the ABI dumps are unchanged from 0.2.2.
+- Kotlin 2.5.0. A consumer compiling Native or Wasm targets needs Kotlin 2.5;
+  the JVM artifact is still Java 17 bytecode.
+- zstd-jni 1.6.0-1 for the JVM interop tests, still a test-only oracle.
+
 ## [0.2.2] - 2026-10-30
 
 Maintenance release. No wire format, encoder behaviour or public-API change -
@@ -238,7 +248,8 @@ extracted from [TAKPacket-SDK](https://github.com/meshtastic/TAKPacket-SDK).
 - The `level` parameter is currently a no-op; the encoder uses a single fixed
   greedy/lazy strategy. Frames remain libzstd-compatible regardless.
 
-[Unreleased]: https://github.com/meshtastic/kzstd/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/meshtastic/kzstd/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/meshtastic/kzstd/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/meshtastic/kzstd/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/meshtastic/kzstd/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/meshtastic/kzstd/compare/v0.1.2...v0.2.0
