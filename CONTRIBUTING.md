@@ -38,6 +38,7 @@ signed off. To fix retroactively: `git rebase --signoff HEAD~N && git push --for
 |---|---|
 | Full build (all 13 targets) | `./kotlin build` |
 | JVM tests (incl. the zstd-jni interop oracle) | `./kotlin test -m kzstd -p jvm` |
+| Kotlin/JS tests under Node (the Toolchain links them but has no task that runs them) | `scripts/js-test.sh kzstd` |
 | API surface check (after `./kotlin build` on macOS) | `./kotlin check abi -m kzstd` |
 | API surface dump (after an intended change) | `./kotlin do updateAbi -m kzstd` |
 | Static analysis (detekt) | `./kotlin check detekt -m kzstd` |

@@ -1,0 +1,1 @@
+- CI runs the test suite on Kotlin/JS under Node again (`scripts/js-test.sh`).

@@ -54,6 +54,10 @@ jobs:
           title: "Linux: JVM, Wasm, linuxX64"
           args: -m kzstd -p jvm -p wasmJs -p linuxX64 --jvm-args="$(cat build/kover/kzstd.jvm-args)"
 
+      # The Toolchain links the js test executable but has no task that runs it.
+      - name: Tests (js, Node)
+        run: scripts/js-test.sh kzstd
+
       - name: Coverage report (Kover XML)
         run: |
           # shellcheck disable=SC1010 # `do` is the Toolchain's command for plugin commands
