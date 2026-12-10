@@ -27,7 +27,7 @@ frames that interoperate with libzstd in both directions. It was extracted from
   index). All `internal`; not part of the public API.
 - `kzstd/test`, `kzstd/test@jvm`, `kzstd/test@native`, `kzstd/test@wasmWasi` — tests.
 - `kzstd/module.yaml` and `project.yaml` — the Kotlin Toolchain build; `./kotlin` is the wrapper.
-- `plugins/` — Toolchain plugins vendored from [meshtastic/toolchain-plugins](https://github.com/meshtastic/toolchain-plugins):
+- `plugins/` — Toolchain plugins vendored from [meshtastic/kmp-toolchain](https://github.com/meshtastic/kmp-toolchain):
   abi (API dumps and check), detekt, lint (ktlint, license headers and Native-safe test names), kover (JVM coverage)
   and dokka (API docs). Change them there and re-run `scripts/sync-toolchain-plugins.sh <ref> abi detekt dokka kover lint`;
   CI's `--verify` fails on a local edit.
@@ -91,7 +91,7 @@ CI's macOS job always runs in the merge queue. A pull request skips it when ever
 changed file is docs, a changelog fragment or under `.github/` other than `ci.yml`
 and `.github/actions/`. `main` reruns it for a commit the merge queue did not
 test, and for one that changes the Toolchain cache key or `ci.yml`;
-meshtastic/.github's `actions/ci-scope` has the rules. The job compiles each
+meshtastic/kmp-toolchain's `actions/ci-scope` has the rules. The job compiles each
 target's klib for the ABI check and links only the test binaries it runs, so run
 `./kotlin build` locally before `./kotlin check abi`.
 

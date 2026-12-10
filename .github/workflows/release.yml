@@ -134,7 +134,7 @@ jobs:
 
       - name: Release gates
         if: steps.version.outputs.release == 'true'
-        uses: meshtastic/.github/actions/kotlin-toolchain-release@5220aa317452b44d0a9f92ebe89ca412e35a920c # master
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-release@e5ce25edc9420159673b72b1eb754615dda74501 # main
 
       # CI does not run on tags, so the Apple tests this runner cannot execute are only
       # guaranteed by the required checks having passed on this exact commit.
@@ -230,13 +230,13 @@ jobs:
           cat release-notes.md
 
       - name: Release gates
-        uses: meshtastic/.github/actions/kotlin-toolchain-release@5220aa317452b44d0a9f92ebe89ca412e35a920c # master
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-release@e5ce25edc9420159673b72b1eb754615dda74501 # main
 
       - name: Stage the Maven Local directory
         run: echo "MAVEN_LOCAL=$RUNNER_TEMP/m2" >> "$GITHUB_ENV"
 
       - name: Kotlin Toolchain setup
-        uses: meshtastic/.github/actions/kotlin-toolchain-setup@5220aa317452b44d0a9f92ebe89ca412e35a920c # master
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-setup@e5ce25edc9420159673b72b1eb754615dda74501 # main
         with:
           cache: false
 
@@ -244,7 +244,7 @@ jobs:
         run: ./kotlin build
 
       - name: Test (JVM, Wasm, macOS)
-        uses: meshtastic/.github/actions/kotlin-toolchain-test@5220aa317452b44d0a9f92ebe89ca412e35a920c # master
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-test@e5ce25edc9420159673b72b1eb754615dda74501 # main
         with:
           title: "Release gate: JVM, Wasm, macosArm64"
           args: -m kzstd -p jvm -p wasmJs -p macosArm64
@@ -253,7 +253,7 @@ jobs:
       # Portal. A dry run signs with a throwaway key, so it reads no secrets.
       - name: Stage and check the Maven Central publication
         id: maven
-        uses: meshtastic/.github/actions/kotlin-toolchain-publish@5220aa317452b44d0a9f92ebe89ca412e35a920c # master
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-publish@e5ce25edc9420159673b72b1eb754615dda74501 # main
         env:
           KOTLIN_TOOLCHAIN_SIGNING_KEY: ${{ env.DRY_RUN != 'true' && secrets.SIGNING_KEY || '' }}
         with:
@@ -274,7 +274,7 @@ jobs:
       # is skipped, so a re-run is safe.
       - name: Upload to Maven Central
         id: upload
-        uses: meshtastic/.github/actions/kotlin-toolchain-publish@5220aa317452b44d0a9f92ebe89ca412e35a920c # master
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-publish@e5ce25edc9420159673b72b1eb754615dda74501 # main
         env:
           KOTLIN_TOOLCHAIN_SIGNING_KEY: ${{ env.DRY_RUN != 'true' && secrets.SIGNING_KEY || '' }}
           KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_USERNAME: ${{ env.DRY_RUN != 'true' && secrets.OSSRH_USERNAME || '' }}
@@ -310,7 +310,7 @@ jobs:
 
       - name: Dry-run verdict
         if: env.DRY_RUN == 'true'
-        uses: meshtastic/.github/actions/kotlin-toolchain-publish@5220aa317452b44d0a9f92ebe89ca412e35a920c # master
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-publish@e5ce25edc9420159673b72b1eb754615dda74501 # main
         with:
           phase: verdict
           version: ${{ steps.version.outputs.version }}
