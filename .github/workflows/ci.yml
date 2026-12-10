@@ -71,8 +71,8 @@ jobs:
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
 
-  # Decides whether the macOS job runs; scripts/ci-scope.sh has the rules. The merge queue always runs it, and a
-  # failed scope job runs it rather than skip it.
+  # Decides whether the macOS job runs; meshtastic/.github's ci-scope action has the rules. The merge queue always runs
+  # it, and a failed scope job runs it rather than skip it.
   scope:
     name: CI scope
     runs-on: ubuntu-latest
@@ -81,21 +81,16 @@ jobs:
       contents: read
       checks: read
     outputs:
-      macos: ${{ steps.scope.outputs.macos }}
+      macos: ${{ steps.scope.outputs.run }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Decide
         id: scope
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          GH_TOKEN: ${{ github.token }}
-          CHECK: Build, test & API check (all KMP targets)
-        run: |
-          if [ -n "$BASE" ]; then git fetch --quiet --depth=1 origin "$BASE" || true; fi
-          scripts/ci-scope.sh "$EVENT" "$GITHUB_REF" "$BASE" >> "$GITHUB_OUTPUT"
+        uses: meshtastic/.github/actions/ci-scope@88fdc6308356f1befda43a8ed6b54fac3ca8f654 # ci-scope
+        with:
+          checks: Build, test & API check (all KMP targets)
 
   # Apple tests need macOS, and the ABI check runs here because it reads every target's klib,
   # Apple ones included. release.yml requires this job green on the commit it releases.
@@ -111,14 +106,14 @@ jobs:
       - name: Kotlin Toolchain setup
         uses: meshtastic/.github/actions/kotlin-toolchain-setup@7f368d62b3d89ec78718d46c3fac8ebcf9fc3fd7 # master
 
-      - name: Build every module
-        run: ./kotlin build
-
       - name: Tests (macOS, iOS simulator)
         uses: meshtastic/.github/actions/kotlin-toolchain-test@7f368d62b3d89ec78718d46c3fac8ebcf9fc3fd7 # master
         with:
           title: "macOS: macosArm64, iosSimulatorArm64"
           args: -m kzstd -p macosArm64 -p iosSimulatorArm64
 
+      # Compiles every target's klib, without the native test links a full build adds, then checks them.
       - name: API check
-        run: ./kotlin check abi -m kzstd
+        uses: meshtastic/.github/actions/kotlin-toolchain-abi@88fdc6308356f1befda43a8ed6b54fac3ca8f654 # kotlin-toolchain-abi
+        with:
+          modules: kzstd
