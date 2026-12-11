@@ -2,3 +2,4 @@ product: jvm/amper-plugin
 
 pluginInfo:
   id: dokka
+  settingsClass: org.meshtastic.toolchain.dokka.Settings
