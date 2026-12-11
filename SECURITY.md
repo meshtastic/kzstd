@@ -15,7 +15,7 @@ advisory unless you prefer to remain anonymous.
 ## Supported versions
 
 kzstd is pre-1.0. Only the latest published release receives security fixes, and
-there's no LTS branch.
+there's no LTS branch. Once 1.0 ships, a support window will be published here.
 
 ## Scope
 
