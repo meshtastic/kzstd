@@ -8,19 +8,19 @@
   on this repo, or
 - Email the Meshtastic security address (see [meshtastic.org](https://meshtastic.org)).
 
-We aim to acknowledge reports within 5 business days and to ship a fix or
-mitigation within 90 days, depending on severity. You will be credited in the
+Maintainers aim to acknowledge reports within 5 business days and to ship a fix
+or mitigation within 90 days, depending on severity. You'll be credited in the
 advisory unless you prefer to remain anonymous.
 
 ## Supported versions
 
-kzstd is pre-1.0. Only the latest published release receives security fixes; there
-is no LTS branch. Once 1.0 ships, a support window will be published here.
+kzstd is pre-1.0. Only the latest published release receives security fixes, and
+there's no LTS branch. Once 1.0 ships, a support window will be published here.
 
 ## Scope
 
-kzstd decodes **untrusted input** — zstd frames and dictionaries supplied by a
-peer — so the security surface is decompression of hostile data. In scope:
+kzstd decodes **untrusted input**: zstd frames and dictionaries from a remote
+sender. Its security surface is the decompression of hostile data. In scope:
 
 - Decoder memory-safety and termination on malformed or adversarial frames and
   dictionaries: no unbounded allocation, no infinite loops, and typed `ZstdException`
@@ -35,5 +35,5 @@ Out of scope (report upstream):
 
 ## Disclosure
 
-After a fix ships, we publish the advisory with a CVE ID where applicable.
+After a fix ships, Meshtastic publishes the advisory with a CVE ID where applicable.
 Coordinated disclosure is preferred.
