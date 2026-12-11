@@ -22,7 +22,9 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: meshtastic/kmp-toolchain/.github/workflows/toolchain-update.yml@e5ce25edc9420159673b72b1eb754615dda74501
+    uses: meshtastic/kmp-toolchain/.github/workflows/toolchain-update.yml@8213335051dd8b8fe6ca86bcf08de139cd37b13f
+    secrets:
+      TOKEN: ${{ secrets.TOOLCHAIN_UPDATE_TOKEN }}
     with:
       review-notes: |-
         Before merging, check the Kotlin pin in `kzstd/module.yaml` and the staged wasm artifact ids (meshtastic/kmp-toolchain's `actions/kotlin-toolchain-release/release-checks.sh wasm-ids <version>`, after `./kotlin publish mavenLocal`), and read the [Toolchain release notes](https://github.com/JetBrains/kotlin-toolchain/releases).

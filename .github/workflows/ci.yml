@@ -27,10 +27,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check the changelog tooling
-        uses: meshtastic/kmp-toolchain/actions/changelog@e5ce25edc9420159673b72b1eb754615dda74501 # main
+        uses: meshtastic/kmp-toolchain/actions/changelog@8213335051dd8b8fe6ca86bcf08de139cd37b13f # main
 
       - name: Kotlin Toolchain setup
-        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-setup@e5ce25edc9420159673b72b1eb754615dda74501 # main
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-setup@8213335051dd8b8fe6ca86bcf08de139cd37b13f # main
 
       - name: Build every module
         run: ./kotlin build
@@ -50,7 +50,7 @@ jobs:
           ./kotlin do koverAgent -m kzstd
 
       - name: Tests (JVM with Kover, Wasm, linuxX64)
-        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-test@e5ce25edc9420159673b72b1eb754615dda74501 # main
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-test@8213335051dd8b8fe6ca86bcf08de139cd37b13f # main
         with:
           title: "Linux: JVM, Wasm, linuxX64"
           args: -m kzstd -p jvm -p wasmJs -p linuxX64 --jvm-args="$(cat build/kover/kzstd.jvm-args)"
@@ -88,7 +88,7 @@ jobs:
 
       - name: Decide
         id: scope
-        uses: meshtastic/kmp-toolchain/actions/ci-scope@e5ce25edc9420159673b72b1eb754615dda74501 # main
+        uses: meshtastic/kmp-toolchain/actions/ci-scope@8213335051dd8b8fe6ca86bcf08de139cd37b13f # main
         with:
           checks: Build, test & API check (all KMP targets)
 
@@ -104,16 +104,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Kotlin Toolchain setup
-        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-setup@e5ce25edc9420159673b72b1eb754615dda74501 # main
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-setup@8213335051dd8b8fe6ca86bcf08de139cd37b13f # main
 
       - name: Tests (macOS, iOS simulator)
-        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-test@e5ce25edc9420159673b72b1eb754615dda74501 # main
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-test@8213335051dd8b8fe6ca86bcf08de139cd37b13f # main
         with:
           title: "macOS: macosArm64, iosSimulatorArm64"
           args: -m kzstd -p macosArm64 -p iosSimulatorArm64
 
       # Compiles every target's klib, without the native test links a full build adds, then checks them.
       - name: API check
-        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-abi@e5ce25edc9420159673b72b1eb754615dda74501 # main
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-abi@8213335051dd8b8fe6ca86bcf08de139cd37b13f # main
         with:
           modules: kzstd
