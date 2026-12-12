@@ -33,9 +33,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Kotlin Toolchain setup
-        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-setup@8213335051dd8b8fe6ca86bcf08de139cd37b13f # main
+        uses: meshtastic/kmp-toolchain/actions/kotlin-toolchain-setup@b9a68b8ba8bab7ca404c342abb994522e65124fd # main
         with:
           konan: false # JVM only
+          # CI saves the shared cache key; this JVM-only job would save it first without the Android build's dependencies.
+          save: false
 
       # The dokka plugin (plugins/dokka) resolves the Dokka 2.3.0 CLI and plugins from Maven Central.
       - name: Build documentation
