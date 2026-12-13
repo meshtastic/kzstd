@@ -4,6 +4,14 @@ All notable changes to kzstd are documented here. The format is based on [Keep a
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-13
+
+### Changed
+
+- CI runs the test suite on Kotlin/JS under Node again (`scripts/js-test.sh`).
+- A release notifies klibs.io, so each new version is listed there without waiting for its
+  Maven Central scan.
+
 ## [0.3.0] - 2026-12-10
 
 ### Changed
@@ -248,7 +256,8 @@ extracted from [TAKPacket-SDK](https://github.com/meshtastic/TAKPacket-SDK).
 - The `level` parameter is currently a no-op; the encoder uses a single fixed
   greedy/lazy strategy. Frames remain libzstd-compatible regardless.
 
-[Unreleased]: https://github.com/meshtastic/kzstd/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/meshtastic/kzstd/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/meshtastic/kzstd/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/meshtastic/kzstd/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/meshtastic/kzstd/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/meshtastic/kzstd/compare/v0.2.0...v0.2.1
