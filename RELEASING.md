@@ -49,7 +49,7 @@ action, which a maintainer can also run from a shell.
    that only after upload.
 7. The wasm artifacts are staged as `kzstd-wasm-js` and `kzstd-wasm-wasi`, the ids
    consumers resolve (`wasm-ids`).
-8. The Central bundle (`./kotlin task :kzstd:prepareMavenCentralBundle`) holds exactly
+8. The Central bundle (`./kotlin package --format=maven-central-bundle -m kzstd`) holds exactly
    the staged files, byte for byte apart from signatures and checksums (`bundle`), so
    the attested files are the uploaded ones.
 
