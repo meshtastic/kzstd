@@ -43,22 +43,20 @@ internal class HuffmanTable(
             for (i in 0 until numSymbols) {
                 val w = weights[i]
                 if (w > 0) {
-                    if (w > HUF_MAX_TABLELOG) throw ZstdException("Huffman: weight $w too large")
+                    zstdCheck(w <= HUF_MAX_TABLELOG) { "Huffman: weight $w too large" }
                     weightSum += (1 shl (w - 1))
                 }
             }
-            if (weightSum == 0) throw ZstdException("Huffman: zero total weight")
+            zstdCheck(weightSum != 0) { "Huffman: zero total weight" }
 
             // maxBits = floor(log2(weightSum)) + 1; the leftover up to 2^maxBits
             // is the implied final symbol's contribution.
             val maxBits = highBit(weightSum) + 1
-            if (maxBits > HUF_MAX_TABLELOG) {
-                throw ZstdException("Huffman: maxBits $maxBits > $HUF_MAX_TABLELOG")
-            }
+            zstdCheck(maxBits <= HUF_MAX_TABLELOG) { "Huffman: maxBits $maxBits > $HUF_MAX_TABLELOG" }
             val total = 1 shl maxBits
             val leftover = total - weightSum
-            if (leftover <= 0 || (leftover and (leftover - 1)) != 0) {
-                throw ZstdException("Huffman: invalid weight total (leftover=$leftover)")
+            zstdCheck(leftover > 0 && (leftover and (leftover - 1)) == 0) {
+                "Huffman: invalid weight total (leftover=$leftover)"
             }
             val lastWeight = highBit(leftover) + 1
 
@@ -90,9 +88,7 @@ internal class HuffmanTable(
                 rankStart[w] = slot
                 slot += rankCount[w] * (1 shl (w - 1))
             }
-            if (slot != tableSize) {
-                throw ZstdException("Huffman: filled $slot != table size $tableSize")
-            }
+            zstdCheck(slot == tableSize) { "Huffman: filled $slot != table size $tableSize" }
 
             for (sym in 0 until symbolCount) {
                 val w = fullWeights[sym]

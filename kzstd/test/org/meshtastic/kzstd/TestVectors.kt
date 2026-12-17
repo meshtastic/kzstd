@@ -281,11 +281,11 @@ internal object TestVectors {
         val sb = StringBuilder()
         repeat(count) {
             val msg = (0 until 3 + next() % 6).joinToString(" ") { words[next() % words.size] }
-            sb.append("{\"type\":\"telemetry\",\"seq\":").append(next() % 1000000)
-                .append(",\"node\":\"node-").append(next() % 64)
-                .append("\",\"state\":\"").append(states[next() % states.size])
-                .append("\",\"lat\":").append(next() % 90).append('.').append(next() % 100000)
-                .append(",\"msg\":\"").append(msg).append("\"}")
+            sb.append("""{"type":"telemetry","seq":""").append(next() % 1000000)
+                .append(""","node":"node-""").append(next() % 64)
+                .append("""","state":"""").append(states[next() % states.size])
+                .append("""","lat":""").append(next() % 90).append('.').append(next() % 100000)
+                .append(""","msg":"""").append(msg).append("\"}")
         }
         return sb.toString().encodeToByteArray()
     }
