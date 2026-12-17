@@ -457,12 +457,8 @@ internal object PureZstdDecoder {
             // A corrupt FSE table can emit a symbol outside the baseline/extra
             // tables' range; reject before indexing them (a bare
             // IndexOutOfBoundsException would otherwise escape untyped).
-            if (llCode !in LL_BASELINE.indices) {
-                throw ZstdException("literal-length code $llCode out of range")
-            }
-            if (mlCode !in ML_BASELINE.indices) {
-                throw ZstdException("match-length code $mlCode out of range")
-            }
+            zstdCheck(llCode in LL_BASELINE.indices) { "literal-length code $llCode out of range" }
+            zstdCheck(mlCode in ML_BASELINE.indices) { "match-length code $mlCode out of range" }
 
             // Extra bits are read in the order: offset (most), then match
             // length, then literal length (RFC 8878 §3.1.1.3.2.1.1, "the
@@ -478,8 +474,8 @@ internal object PureZstdDecoder {
             // The literal copy must stay within the decoded literals buffer; a
             // corrupt literalLength would otherwise throw a bare
             // IndexOutOfBoundsException inside appendBytes.
-            if (literalLength < 0 || litPos + literalLength > literals.size) {
-                throw ZstdException("sequence literal length $literalLength overruns literals")
+            zstdCheck(literalLength >= 0 && litPos + literalLength <= literals.size) {
+                "sequence literal length $literalLength overruns literals"
             }
 
             onSequenceOffset?.invoke(offsetValue)

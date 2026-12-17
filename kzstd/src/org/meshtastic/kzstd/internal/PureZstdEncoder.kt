@@ -474,27 +474,24 @@ internal object PureZstdEncoder {
             if (i + 1 < n) {
                 insert(i)
                 val m2 = findMatch(i + 1)
-                if (m2 != null) {
-                    val len2 = (m2 ushr 32).toInt()
-                    if (len2 > len) {
-                        i++
-                        continue
+                if (m2 != null && (m2 ushr 32).toInt() > len) {
+                    i++
+                } else {
+                    // Emit the match at i. Flush pending literals as this sequence's
+                    // literal run.
+                    val litLen = i - litStart
+                    for (k in litStart until i) literals.add(data[k])
+                    sequences.add(Seq(litLen, len, dist))
+                    // Insert all covered positions into the chain for future matches.
+                    var q = i + 1
+                    val matchEnd = i + len
+                    while (q < matchEnd && q + MIN_MATCH <= n) {
+                        insert(q)
+                        q++
                     }
+                    i = matchEnd
+                    litStart = i
                 }
-                // Emit the match at i. Flush pending literals as this sequence's
-                // literal run.
-                val litLen = i - litStart
-                for (k in litStart until i) literals.add(data[k])
-                sequences.add(Seq(litLen, len, dist))
-                // Insert all covered positions into the chain for future matches.
-                var q = i + 1
-                val matchEnd = i + len
-                while (q < matchEnd && q + MIN_MATCH <= n) {
-                    insert(q)
-                    q++
-                }
-                i = matchEnd
-                litStart = i
             } else {
                 val litLen = i - litStart
                 for (k in litStart until i) literals.add(data[k])
