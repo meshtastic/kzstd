@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Canonical guidance for AI coding agents and maintainers working in this repo.
-(`CLAUDE.md` and `GEMINI.md` are pointers to this file.)
+(`CLAUDE.md` imports this file and `GEMINI.md` points to it.)
 
 ## First read
 
