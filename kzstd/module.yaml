@@ -20,6 +20,7 @@ plugins:
     enabled: true
   lint:
     enabled: true
+    ktrs: true
     licenseHeader: ../config/license-header.txt
 
 settings:
