@@ -114,7 +114,7 @@ dictionary regenerated reproducibly by `scripts/train_test_dict.py` (requires th
 
 ## Contributing
 
-Contributions are welcome. See [CLAUDE.md](CLAUDE.md) for the architecture, build
+Contributions are welcome. See [AGENTS.md](AGENTS.md) for the architecture, build
 and test commands, and the design invariants, and [CHANGELOG.md](CHANGELOG.md) for
 release notes. Run `./kotlin build` before opening a PR, and refresh the
 binary-compatibility baseline with `./kotlin do updateAbi -m kzstd` after any
